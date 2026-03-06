@@ -502,7 +502,7 @@ resource "null_resource" "validation_rules" {
     google_storage_bucket.default
   ]
   provisioner "local-exec" {
-    command = "gsutil -m cp ../../../common/src/common/validation_rules/* gs://${google_storage_bucket.default.name}/Validation"
+    command = "gcloud storage cp ../../../common/src/common/validation_rules/* gs://${google_storage_bucket.default.name}/Validation"
   }
 }
 
@@ -513,7 +513,7 @@ resource "null_resource" "sample-data" {
     google_storage_bucket.document-load
   ]
   provisioner "local-exec" {
-    command = "gsutil -m  cp -r ../../../sample_data/demo gs://${google_storage_bucket.document-load.name}/demo"
+    command = "gcloud storage cp --recursive ../../../sample_data/demo gs://${google_storage_bucket.document-load.name}/demo"
   }
 }
 
@@ -523,5 +523,4 @@ resource "google_artifact_registry_repository" "docker_repository" {
   description   = "Docker repository for Microservices"
   format        = "DOCKER"
 }
-
 

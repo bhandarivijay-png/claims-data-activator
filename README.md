@@ -391,10 +391,10 @@ For example, to trigger pipeline to parse the sample form:
     > After putting START_PIPELINE, the pipeline is automatically triggered  to process  all PDF documents inside the gs://${PROJECT_ID}-pa-forms/<mydir> folder.
 >
 > ```shell
-> gsutil cp  <my-local-dir>/<my_document>.pdf
-> gsutil cp START_PIPELINE gs://${PROJECT_ID}-pa-forms/<my-dir>/
+> gcloud storage cp  <my-local-dir>/<my_document>.pdf
+> gcloud storage cp START_PIPELINE gs://${PROJECT_ID}-pa-forms/<my-dir>/
 > touch START_PIPELINE
-> gsutil cp START_PIPELINE gs://${PROJECT_ID}-pa-forms/<my-dir>/
+> gcloud storage cp START_PIPELINE gs://${PROJECT_ID}-pa-forms/<my-dir>/
 > ```
 
 

@@ -341,7 +341,7 @@ gcloud identity groups memberships add --group-email="${GROUP_EMAIL}" --member-e
 * For the DocAI access, use the pre-configured file:  
 
   ```shell
-  gsutil cp common/src/common/config/lab1.json "gs://${PROJECT_ID}-config/config.json"
+  gcloud storage cp common/src/common/config/lab1.json "gs://${PROJECT_ID}-config/config.json"
   ```
   
 ### Testing New Configuration

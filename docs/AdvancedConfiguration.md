@@ -193,14 +193,14 @@ utils/copy_forms.sh -f sample_data/<path_to_form>.pdf -d gs://<path_to_gs_uri> -
 - For the config changes, download, edit, and upload the  `gs://${PROJECT_ID}-config/config.json` file:
 
   ```shell
-  gsutil cp "gs://${PROJECT_ID}-config/config.json" common/src/common/configs/config.json 
+  gcloud storage cp "gs://${PROJECT_ID}-config/config.json" common/src/common/configs/config.json 
   ```
 
 - Apply required changes as discussed later in this section.
 
 - Upload config:
   ```shell
-  gsutil cp common/src/common/configs/config.json "gs://${PROJECT_ID}-config/config.json"
+  gcloud storage cp common/src/common/configs/config.json "gs://${PROJECT_ID}-config/config.json"
 
 ### Adding Classifier
 Since currently Classifier is not in GA and has to be manually created, following section needs to be added inside  `parser_config` to activate Classification step (replace  <PROJECT_ID> and <PROCESSOR_ID> accordingly):
