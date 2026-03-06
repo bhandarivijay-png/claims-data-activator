@@ -10,16 +10,16 @@ BUCKET_NAME="${PROJECT_ID}-pa-forms"
 INPUT_BUCKET="gs://${BUCKET_NAME}"
 SERVICE_ACCOUNT="cloudrun-sa@pa-document-ai.iam.gserviceaccount.com"
 
-if gsutil ls | grep "${INPUT_BUCKET}"; then
+if gcloud storage ls | grep "${INPUT_BUCKET}"; then
     echo "Bucket [$INPUT_BUCKET] already exists - skipping step" INFO
 else
     echo "Creating GCS bucket for pipeline: [INPUT_BUCKET]..."
-    gsutil mb -p "$PROJECT_ID" "${INPUT_BUCKET}"/
-    gsutil cp -r "${DIR}/../../data/forms/pa-forms" "${INPUT_BUCKET}/test"
-    gsutil iam ch serviceAccount:"${SERVICE_ACCOUNT}":objectViewer "${INPUT_BUCKET}"
+    gcloud storage buckets create --project="$PROJECT_ID" "${INPUT_BUCKET}/"
+    gcloud storage cp --recursive "${DIR}/../../data/forms/pa-forms" "${INPUT_BUCKET}/test"
+    gcloud storage buckets add-iam-policy-binding "${INPUT_BUCKET}" --member="serviceAccount:${SERVICE_ACCOUNT}" --role="roles/storage.objectViewer"
 fi
 
-gsutil iam ch serviceAccount:"${SERVICE_ACCOUNT}":objectViewer "${INPUT_BUCKET}"
+gcloud storage buckets add-iam-policy-binding "${INPUT_BUCKET}" --member="serviceAccount:${SERVICE_ACCOUNT}" --role="roles/storage.objectViewer"
 
 gcloud builds submit --region=$REGION \
   --substitutions=_IMAGE=${START_PIPELINE_IMAGE},_PROJECT_ID=${PROJECT_ID}
@@ -35,7 +35,7 @@ gcloud run deploy ${START_PIPELINE_RUN} --image="gcr.io/${PROJECT_ID}/${START_PI
 # Grant the pubsub.publisher role to the Cloud Storage service account.
 # This will allow the service account to publish events when START_PIPELINE file is
 # uploaded into the bucket.
-GCS_SERVICE_ACCOUNT=$(gsutil kms serviceaccount -p $PROJECT_NUMBER)
+GCS_SERVICE_ACCOUNT=$(gcloud storage service-agent --project=$PROJECT_NUMBER)
 gcloud projects add-iam-policy-binding $PROJECT_NUMBER \
     --member "serviceAccount:$GCS_SERVICE_ACCOUNT" \
     --role "roles/pubsub.publisher"

@@ -8,4 +8,4 @@ fi
 INPUT_BUCKET="gs://${PROJECT_ID}-pa-forms"
 
 echo "Triggering pipeline for ${INPUT_BUCKET}/${FOLDER}/..."
-gsutil cp "${DIR}"/START_PIPELINE "${INPUT_BUCKET}/${FOLDER}/"
+gcloud storage cp "${DIR}"/START_PIPELINE "${INPUT_BUCKET}/${FOLDER}/"

@@ -38,12 +38,12 @@ create_bucket () {
   printf "TF_BUCKET_NAME=${TF_BUCKET_NAME}\n"
   printf "TF_BUCKET_LOCATION=${TF_BUCKET_LOCATION}\n"
 
-  gsutil ls "gs://${TF_BUCKET_NAME}" 2> /dev/null
+  gcloud storage ls "gs://${TF_BUCKET_NAME}" 2> /dev/null
   RETURN=$?
   if [[ $RETURN -gt 0 ]]; then
       echo "Bucket does not exist, creating gs://${TF_BUCKET_NAME}"
-      gsutil mb -l $TF_BUCKET_LOCATION gs://$TF_BUCKET_NAME
-      gsutil versioning set on gs://$TF_BUCKET_NAME
+      gcloud storage buckets create gs://$TF_BUCKET_NAME --location $TF_BUCKET_LOCATION
+      gcloud storage buckets update --versioning gs://$TF_BUCKET_NAME
       export TF_BUCKET_NAME=$TF_BUCKET_NAME
       echo
   fi

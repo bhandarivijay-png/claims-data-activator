@@ -21,7 +21,7 @@ PWD=$(pwd)
 GLOBAL_CONFIG_FILE="config.json"
 CONFIG_DIR="${DIR}/../common/src/common/config"
 PARSER_CONFIG="gs://${TF_VAR_config_bucket}/config.json"
-gsutil ls "${PARSER_CONFIG}" 2> /dev/null
+gcloud storage ls "${PARSER_CONFIG}" 2> /dev/null
 RETURN=$?
 if [[ $RETURN -gt 0 ]]; then
     echo "Config does not exist yet, generating initial out-of-the box"
@@ -29,8 +29,7 @@ if [[ $RETURN -gt 0 ]]; then
 
     cd "${CONFIG_DIR}" || exit
     jq -n 'reduce inputs as $s (.; (.[input_filename|rtrimstr(".json")]) += $s)'  parser_config.json  settings_config.json document_types_config.json > "${GLOBAL_CONFIG_FILE}"
-    gsutil cp "${GLOBAL_CONFIG_FILE}" "${PARSER_CONFIG}"
+    gcloud storage cp "${GLOBAL_CONFIG_FILE}" "${PARSER_CONFIG}"
 
     cd "$PWD" || exit
 fi
-

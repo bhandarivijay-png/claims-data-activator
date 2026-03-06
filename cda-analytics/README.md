@@ -19,5 +19,5 @@ The lookml files may need minor changes depending on the name of your BigQuery c
 You may need to use the following or similar command to change the Content-Type of pdf files in GCS bucket so that it can be renderred in the web browser when clicked from the looker dashboards:
 
 ```bash
-gsutil -m setmeta -h Content-Type:application/pdf gs://$PROJECT_ID-document-upload/*/*/*.pdf
+gcloud storage objects update --content-type="application/pdf" gs://$PROJECT_ID-document-upload/*/*/*.pdf
 ```

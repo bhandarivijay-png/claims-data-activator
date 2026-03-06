@@ -29,5 +29,5 @@ do
    echo [$f]
    new_form="${f}_${x}.pdf"
    echo "Copying [${new_form}] to [${dest}]"
-   gsutil cp "$form" "${dest}/${new_form}"
+   gcloud storage cp "$form" "${dest}/${new_form}"
 done

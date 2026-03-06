@@ -42,16 +42,16 @@ gcloud container clusters get-credentials main-cluster --region $REGION --projec
 
 #Copy .env file to GCS for tracking changes
 if [ -f "${DIR}/microservices/adp_ui/.env" ]; then
-  gsutil cp "${DIR}/microservices/adp_ui/.env" "gs://${TF_VAR_config_bucket}/.env" | tee -a "$LOG"
+  gcloud storage cp "${DIR}/microservices/adp_ui/.env" "gs://${TF_VAR_config_bucket}/.env" | tee -a "$LOG"
 else
-    gsutil ls "gs://${TF_VAR_config_bucket}/.env" 2> /dev/null
+    gcloud storage ls "gs://${TF_VAR_config_bucket}/.env" 2> /dev/null
     RETURN=$?
     if [[ $RETURN -gt 0 ]]; then
         echo "Error: .env file for adp_ui does not exist neither locally ${DIR}/microservices/adp_ui/.env nor in GCS gs://${TF_VAR_config_bucket}/.env"
         exit
     fi
   echo "Downloading gs://${TF_VAR_config_bucket}/.env file to  ${DIR}/microservices/adp_ui/.env (required locally for build)..."
-  gsutil cp "gs://${TF_VAR_config_bucket}/.env" "${DIR}/microservices/adp_ui/.env"  | tee -a "$LOG"
+  gcloud storage cp "gs://${TF_VAR_config_bucket}/.env" "${DIR}/microservices/adp_ui/.env"  | tee -a "$LOG"
 fi
 
 

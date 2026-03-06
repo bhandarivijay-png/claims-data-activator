@@ -55,7 +55,7 @@ send_gcs_batch_processing(){
     FROM_URI=$1
     TO_URI=$2
     echo "Copying data from ${FROM_URI} to ${TO_URI}"
-    gsutil cp "${FROM_URI}" "${TO_URI}"
+    gcloud storage cp "${FROM_URI}" "${TO_URI}"
 
 }
 
@@ -90,11 +90,11 @@ if [ -d "$INPUT"/ ]; then
         BASE_DIR=${GS_URL}/batch_${BATCH_NUM}
         URL="${BASE_DIR}/${gs_dir}_${i}/"
         echo " $i -- Copying data from ${INPUT}/${FILE} to ${URL}"
-        gsutil cp "${INPUT}/${FILE}" "${URL}"
+        gcloud storage cp "${INPUT}/${FILE}" "${URL}"
 
         if ! (($i % $BATCH_SIZE)); then
           echo ">> Triggering pipeline for ${BASE_DIR}/"
-          gsutil -m cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
+          gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
           BATCH_NUM=$((BATCH_NUM+1))
           echo "Starting $BATCH_NUM Batch"
           TRIGGERED='true'
@@ -105,14 +105,14 @@ if [ -d "$INPUT"/ ]; then
     done
     if [[ $TRIGGERED == "false" ]]; then
         echo ">> Triggering pipeline for ${BASE_DIR}/"
-        gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
+        gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
     fi
     cd ..
   else
     echo ">> Copying data from ${INPUT} to ${GS_URL}"
-    gsutil -m cp "${INPUT}/*.pdf" "${GS_URL}/"
+    gcloud storage cp "${INPUT}/*.pdf" "${GS_URL}/"
     echo ">> Triggering pipeline for ${GS_URL}"
-    gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL}"
+    gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL}"
   fi
 
 #  gsutil -m cp "${INPUT}/*.pdf" "$GS_URL"
@@ -120,24 +120,24 @@ elif [ -f "$FROM_DIR" ]; then
   # create a new case for each file for the demo purposes
   echo ">> Using single file $FROM_DIR"
   echo ">> Copying data from ${INPUT} to ${GS_URL}/"
-  gsutil cp "${INPUT}" "${GS_URL}/"
+  gcloud storage cp "${INPUT}" "${GS_URL}/"
   echo ">> Triggering pipeline for ${GS_URL}"
-  gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL}/"
+  gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL}/"
 
 ## Cloud Storage
 elif [[ $FROM_DIR = gs://* ]]; then
   echo ">> Using Cloud Storage Location ${FROM_DIR}"
   if [ "$is_package" = "true" ]; then
-    for SUB_DIR in $(gsutil list "${FROM_DIR}"); do
+    for SUB_DIR in $(gcloud storage ls "${FROM_DIR}"); do
       #echo $SUB_DIR
       if [[ "$SUB_DIR" == */ ]] && [[ "$SUB_DIR" !=  "$FROM_DIR/" ]] && [[ "$SUB_DIR" !=  "$FROM_DIR" ]]; then
         BASE_DIR="$(basename "$SUB_DIR")"
         URL="$GS_URL/$BASE_DIR/"
-        for FILE in $(gsutil list "${SUB_DIR}"*.pdf 2>/dev/null); do
+        for FILE in $(gcloud storage ls "${SUB_DIR}"*.pdf 2>/dev/null); do
           send_gcs_batch_processing "$FILE" "$URL"
         done
         echo ">> Triggering pipeline for ${URL}"
-        gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${URL}"
+        gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${URL}"
       elif [[ "$SUB_DIR" == *.pdf ]]; then
         FILE=$SUB_DIR
         send_gcs_batch_processing "$FILE" "$GS_URL/"
@@ -147,7 +147,7 @@ elif [[ $FROM_DIR = gs://* ]]; then
     done
     if [ -n "$TRIGGER_FILE_LINK" ]; then
         echo ">> Triggering pipeline for ${TRIGGER_FILE_LINK}"
-        gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "$TRIGGER_FILE_LINK"
+        gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "$TRIGGER_FILE_LINK"
     fi
 
 #    gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "$GS_URL"
@@ -157,32 +157,32 @@ elif [[ $FROM_DIR = gs://* ]]; then
     if [[ $FROM_DIR = *.pdf ]] || [[ $FROM_DIR = *.PDF ]]; then
         URL="${GS_URL}"
         echo ">> Copying data from ${FROM_DIR} to ${URL}"
-        gsutil cp "${FROM_DIR}" "${URL}/"
+        gcloud storage cp "${FROM_DIR}" "${URL}/"
         echo ">> Triggering pipeline for ${GS_URL_ROOT}"
-        gsutil -m cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL_ROOT}/"
+        gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL_ROOT}/"
     else
       if [ -z "$BATCH_SIZE" ]; then
-        for FILE in $(gsutil list "${FROM_DIR}"/*.pdf); do
+        for FILE in $(gcloud storage ls "${FROM_DIR}"/*.pdf); do
           URL="${GS_URL}_${i}/"
           echo " $i -- Copying data from ${FILE} to ${URL}"
-          gsutil -m cp "${FILE}" "${URL}"
+          gcloud storage cp "${FILE}" "${URL}"
           i=$((i+1))
         done
         echo ">> Triggering pipeline for ${GS_URL_ROOT}"
-        gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL_ROOT}"
+        gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${GS_URL_ROOT}"
       else
         BATCH_NUM=1
         i=1
         echo "Starting $BATCH_NUM Batch"
-        for FILE in $(gsutil list "${FROM_DIR}"/*.pdf); do
+        for FILE in $(gcloud storage ls "${FROM_DIR}"/*.pdf); do
           BASE_DIR=${GS_URL}/batch_${BATCH_NUM}
           URL="${BASE_DIR}/${gs_dir}_${i}/"
           echo " $i -- Copying data from ${FILE} to ${URL}"
-          gsutil cp "${FILE}" "${URL}"
+          gcloud storage cp "${FILE}" "${URL}"
 #          echo $i, $(($i % $BATCH_SIZE))
           if ! (($i % $BATCH_SIZE)); then
             echo ">> Triggering pipeline for ${BASE_DIR}/"
-            gsutil -m cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
+            gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
             BATCH_NUM=$((BATCH_NUM+1))
             echo "Starting $BATCH_NUM Batch"
             TRIGGERED='true'
@@ -193,7 +193,7 @@ elif [[ $FROM_DIR = gs://* ]]; then
         done
         if [[ $TRIGGERED == "false" ]]; then
             echo ">> Triggering pipeline for ${BASE_DIR}/"
-            gsutil cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
+            gcloud storage cp "${DIR}"/cloudrun/startpipeline/START_PIPELINE "${BASE_DIR}/"
         fi
 
       fi
